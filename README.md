@@ -40,3 +40,7 @@ Items with an empty `src` show a styled placeholder, so the layout looks finishe
 - Online payments: add a Paystack or Flutterwave payment link or inline checkout for deposits and shop orders.
 - Newsletter: connect the footer form to Mailchimp, Brevo or similar.
 - Add the Google Maps embed and real social links in `data.js`.
+
+## Single-file version
+
+`python3 tools/bundle.py . dist.html` builds the whole site into one self-contained HTML file (CSS, JavaScript and logo inlined). This is the version published as the shareable preview.

@@ -1,0 +1,21 @@
+import re,base64,sys
+root,out=sys.argv[1],sys.argv[2]
+h=open(root+'/index.html').read()
+css=open(root+'/assets/css/styles.css').read()
+data=open(root+'/assets/js/data.js').read()
+app=open(root+'/assets/js/app.js').read()
+logo='data:image/jpeg;base64,'+base64.b64encode(open(root+'/assets/img/logo.jpg','rb').read()).decode()
+h=re.sub(r'<!DOCTYPE html>\s*<html[^>]*>\s*<head>\s*','',h)
+h=re.sub(r'<meta charset[^>]*>\s*<meta name="viewport"[^>]*>\s*','',h)
+h=re.sub(r'<title>.*?</title>','<title>Samuels Glam &amp; Pet World</title>',h)
+h=re.sub(r'\s*<meta property="og:image"[^>]*>','',h)
+h=re.sub(r'\s*<link rel="icon"[^>]*>','',h)
+h=h.replace('<link rel="stylesheet" href="assets/css/styles.css">','<style>\n'+css+'\n</style>')
+h=h.replace('</head>\n<body>\n','')
+h=h.replace('<script src="assets/js/data.js"></script>','<script>\n'+data+'\n</script>')
+h=h.replace('<script src="assets/js/app.js"></script>','<script>\n'+app+'\n</script>')
+h=h.replace('\n</body>\n</html>','')
+h=h.replace('src="assets/img/logo.jpg"','src="'+logo+'"')
+assert 'assets/' not in h.replace('assets/img/gallery','').replace('assets/img/pets','').replace('assets/img/products',''), re.findall(r'.{30}assets/.{30}',h)[:3]
+open(out,'w').write(h)
+print(len(h))

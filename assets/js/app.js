@@ -130,8 +130,9 @@
 
   /* theme */
   function applyTheme(t) {
-    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
-    const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if (t) document.documentElement.dataset.theme = t;
+    const cur = document.documentElement.dataset.theme;
+    const dark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     $('#themeBtn use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
     $('#themeBtn').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     $('meta[name="theme-color"]').content = dark ? '#14110f' : '#f7f2ec';
@@ -626,11 +627,10 @@
     store.set('bookings', mine.slice(0, 10));
     drawMyBookings();
     const link = waLink(msg);
-    window.open(link, '_blank', 'noopener');
     modal(`<div class="modal-pad success"><div class="tick">${icon('check')}</div>
       <h2 id="modalTitle">Request ${ref} ready</h2>
       <p class="muted">${esc(s.name)} · ${esc(niceDate(bk.date))} at ${esc(time)}</p>
-      <p>If WhatsApp didn’t open, tap below to send your request. We usually reply within a few hours.</p>
+      <p>Last step: tap below to send your request to us on WhatsApp. We usually reply within a few hours.</p>
       <div class="cta-row"><a class="btn wa" href="${link}" target="_blank" rel="noopener">${icon('wa')} Send on WhatsApp</a><button class="btn ghost" data-close>Done</button></div></div>`);
     f.reset();
     Object.assign(bk, { service: null, people: 1, loc: 'studio', date: null, time: null });
@@ -743,8 +743,12 @@
       const miss = ['name', 'reach', 'msg'].find(n => !cf[n].value.trim());
       if (miss) { err.textContent = 'Please fill in all fields.'; cf[miss].focus(); return; }
       err.textContent = '';
-      window.open(waLink(`${cf.topic.value}\n\n${cf.msg.value}\n\n— ${cf.name.value} (${cf.reach.value})`), '_blank', 'noopener');
-      cf.reset(); toast('Opening WhatsApp…');
+      const link = waLink(`${cf.topic.value}\n\n${cf.msg.value}\n\n— ${cf.name.value} (${cf.reach.value})`);
+      cf.reset();
+      modal(`<div class="modal-pad success"><div class="tick">${icon('check')}</div>
+        <h2 id="modalTitle">Message ready</h2>
+        <p class="muted">Tap below to send it to us on WhatsApp.</p>
+        <div class="cta-row"><a class="btn wa" href="${link}" target="_blank" rel="noopener">${icon('wa')} Send on WhatsApp</a><button class="btn ghost" data-close>Close</button></div></div>`);
     });
     $('#news').addEventListener('submit', e => {
       e.preventDefault();
@@ -773,6 +777,5 @@
   initMisc();
   saveCart();
   $('#cartCount').classList.remove('pop');
-  initReveal();
   route();
 })();
